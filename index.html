@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering Career Mind Map</title>
+<style>
+:root {
+  --bg: #131314;
+  --surface: #1e1f22;
+  --node-root: #2a2c33;
+  --node-dept: #23252a;
+  --node-domain: #202226;
+  --node-leaf: #1b1d21;
+  --node-hover: #2e3138;
+  --border: #3c4043;
+  --border-active: #6e7681;
+  --connector: #5f6368;
+  --text: #e3e3e3;
+  --text-muted: #9aa0a6;
+  --accent-blue: #8ab4f8;
+  --accent-teal: #78d9ec;
+  --accent-amber: #fdd663;
+  --badge-green-bg: rgba(129, 201, 149, 0.14);
+  --badge-green-text: #81c995;
+  --badge-green-border: rgba(129, 201, 149, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 60px;
+  padding: 0 20px;
+  background: rgba(19, 19, 20, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #282a2d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #23252a;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--accent-blue);
+  font-size: 15px;
+  flex: none;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-box input {
+  background: #1e1f22;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  width: 230px;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-box input:focus {
+  background: #25272b;
+  border-color: var(--accent-blue);
+}
+
+.pill-btn {
+  background: #1e1f22;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.pill-btn:hover {
+  background: #2c2e33;
+  border-color: var(--border-active);
+}
+
+#viewport {
+  position: fixed;
+  inset: 60px 0 0 0;
+  overflow: hidden;
+  cursor: grab;
+  background-color: var(--bg);
+  background-image: radial-gradient(#26282c 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+#viewport.dragging {
+  cursor: grabbing;
+}
+
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2400px;
+  height: 2400px;
+  transform-origin: 0 0;
+  will-change: transform;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#stage.no-ease {
+  transition: none;
+}
+
+#wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2400px;
+  height: 2400px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#wires path {
+  fill: none;
+  stroke: var(--connector);
+  stroke-width: 1.5;
+}
+
+#nodes {
+  position: relative;
+  width: 2400px;
+  height: 2400px;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--node-dept);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  transition: background 0.15s, border-color 0.15s;
+  width: max-content;
+  max-width: 310px;
+}
+
+.node:hover {
+  background: var(--node-hover);
+  border-color: var(--border-active);
+}
+
+.node.selected {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.25);
+}
+
+.node.root {
+  background: var(--node-root);
+  border-color: #52565e;
+  font-size: 14.5px;
+  font-weight: 500;
+  padding: 12px 18px;
+  max-width: 340px;
+}
+
+.node.dept-CSE {
+  border-left: 3px solid var(--accent-blue);
+}
+
+.node.dept-ECE {
+  border-left: 3px solid var(--accent-teal);
+}
+
+.node.dept-EEE {
+  border-left: 3px solid var(--accent-amber);
+}
+
+.node.leaf {
+  background: var(--node-leaf);
+  font-size: 12.5px;
+  padding: 8px 13px;
+}
+
+.node-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.node-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.toggle-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  flex: none;
+}
+
+.node:hover .toggle-circle {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.zoom-controls {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: #23252a;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.zoom-controls button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.zoom-controls button:hover {
+  background: #32353c;
+}
+
+.zoom-controls button + button {
+  border-top: 1px solid #32353c;
+}
+
+.bottom-hint {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(30, 31, 34, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#drawer {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  bottom: 72px;
+  width: min(390px, calc(100vw - 40px));
+  z-index: 28;
+  background: #1c1d20;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#drawer.open {
+  display: flex;
+}
+
+.drawer-head {
+  padding: 16px 18px;
+  border-bottom: 1px solid #2c2e33;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawer-eyebrow {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-blue);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.drawer-close {
+  background: #282a2f;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.drawer-close:hover {
+  color: var(--text);
+  background: #33363d;
+}
+
+.drawer-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawer-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.emp-card {
+  background: #23252a;
+  border: 1px solid #34373d;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.emp-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.emp-badge {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.emp-badge.placement {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+  border: 1px solid var(--badge-green-border);
+}
+
+.emp-badge.industry {
+  background: #2c2f36;
+  color: var(--text-muted);
+  border: 1px solid #3e424b;
+}
+
+.emp-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-chip {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #2b2e36;
+  border: 1px solid #404550;
+  color: #d2e3fc;
+}
+
+.drawer-note {
+  background: #18191c;
+  border: 1px solid #2e3035;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  .search-box input {
+    width: 145px;
+  }
+  .bottom-hint {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div class="brand-text">
+      <h1>TKMCE Engineering Career Mind Map</h1>
+      <span>3 departments · 15 domains · 50+ roles · 2024–26 placement context</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="search" type="search" placeholder="Filter domain, company, role…">
+    </div>
+    <button class="pill-btn" id="btn-expand">Expand all</button>
+    <button class="pill-btn" id="btn-collapse">Collapse</button>
+    <button class="pill-btn" id="btn-center">Center</button>
+  </div>
+</header>
+
+<div id="viewport">
+  <div id="stage">
+    <svg id="wires"></svg>
+    <div id="nodes"></div>
+  </div>
+</div>
+
+<div class="bottom-hint">
+  <span class="legend-item"><i class="dot" style="background:#8ab4f8"></i>CSE (179 offers)</span>
+  <span class="legend-item"><i class="dot" style="background:#78d9ec"></i>ECE (95 offers)</span>
+  <span class="legend-item"><i class="dot" style="background:#fdd663"></i>EEE (92 offers)</span>
+  <span>· Click any node to zoom in &amp; inspect · Drag to pan</span>
+</div>
+
+<div class="zoom-controls">
+  <button id="zoom-in" title="Zoom in">+</button>
+  <button id="zoom-out" title="Zoom out">−</button>
+</div>
+
+<aside id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-eyebrow" id="drawer-dept">Department</div>
+      <h2 class="drawer-title" id="drawer-title">Domain Title</h2>
+    </div>
+    <button class="drawer-close" id="drawer-close" title="Close">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script>
+const treeData = {
+  id: 'root',
+  label: 'TKM College of Engineering · Kollam',
+  sub: 'Engineering Career Pathways',
+  type: 'root',
+  expanded: true,
+  children: [
+    {
+      id: 'CSE',
+      label: 'Computer Science & Engineering',
+      sub: '2026: 179 offers · 6 domains',
+      type: 'dept',
+      dept: 'CSE',
+      expanded: true,
+      children: [
+        {
+          id: 'cse-1',
+          label: 'Software Development & Product Engineering',
+          sub: 'Web, mobile, backend & distributed systems',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Building web, mobile, backend, enterprise and distributed applications.',
+          companies: [
+            ['Juspay', 'Payments technology and high-performance transaction platforms', ['Software Development Engineer', 'Backend Engineer', 'Platform Engineer', 'Quality Engineer'], 'placement'],
+            ['TCS', 'IT services, enterprise applications and digital transformation', ['Assistant System Engineer', 'Software Engineer', 'Java Developer', 'Test Engineer'], 'placement'],
+            ['Cognizant', 'Digital engineering, application services and consulting', ['Programmer Analyst', 'Software Engineer', 'Full-stack Developer', 'QA Automation Engineer'], 'placement'],
+            ['KeyValue', 'Product engineering and cloud-native software', ['Backend Developer', 'Frontend Developer', 'Full-stack Engineer'], 'placement'],
+            ['ThoughtSpot', 'Analytics and data-driven software products', ['Software Engineer', 'Product Engineer', 'Data Platform Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'cse-2',
+          label: 'AI, Machine Learning & Generative AI',
+          sub: 'LLMs, computer vision, NLP & MLOps',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Model development, LLM applications, computer vision, NLP and intelligent automation.',
+          companies: [
+            ['SEDAI', 'AI and data engineering services', ['AI/ML Engineer', 'Data Scientist', 'Machine Learning Engineer'], 'placement'],
+            ['IBM', 'Enterprise AI, automation and hybrid cloud', ['AI Engineer', 'Applied AI Developer', 'Data Scientist', 'MLOps Engineer'], 'placement'],
+            ['Oracle', 'Enterprise databases, cloud and AI-enabled products', ['AI/ML Engineer', 'Cloud Software Developer', 'Data Engineer'], 'placement'],
+            ['Quest Global', 'Engineering services and digital transformation', ['AI Engineer', 'Computer Vision Engineer', 'Data Scientist'], 'placement']
+          ]
+        },
+        {
+          id: 'cse-3',
+          label: 'Data Engineering, Analytics & BI',
+          sub: 'Pipelines, warehouses & analytics platforms',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Data pipelines, warehouses, analytics platforms and business insights.',
+          companies: [
+            ['Experion', 'Digital product engineering and data solutions', ['Data Engineer', 'Data Analyst', 'BI Developer'], 'placement'],
+            ['Equifax', 'Data, analytics, information and decision services', ['Data Engineer', 'Data Quality Analyst', 'Software Engineer'], 'placement'],
+            ['KPMG', 'Technology consulting, analytics and risk services', ['Data Analyst', 'Technology Consultant', 'Analytics Engineer'], 'placement'],
+            ['EY', 'Consulting, technology risk and data transformation', ['Data Consultant', 'Business Analyst', 'Data Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'cse-4',
+          label: 'Cloud Computing, DevOps & SRE',
+          sub: 'Containers, CI/CD & platform reliability',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Cloud infrastructure, containers, CI/CD, platform engineering and reliability.',
+          companies: [
+            ['UST', 'Digital transformation and cloud services', ['Cloud Engineer', 'DevOps Engineer', 'Site Reliability Engineer'], 'placement'],
+            ['Envestnet', 'Financial technology platforms and cloud products', ['Cloud Developer', 'Platform Engineer', 'Software Engineer'], 'placement'],
+            ['TCS', 'Enterprise cloud migration and managed services', ['Cloud Engineer', 'DevOps Engineer', 'Systems Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'cse-5',
+          label: 'Cybersecurity, Networks & Forensics',
+          sub: 'AppSec, SOC, IAM & cloud security',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Application security, network defence, identity, vulnerability and security operations.',
+          companies: [
+            ['IBM', 'Security consulting and enterprise security products', ['Security Analyst', 'Security Engineer', 'Application Security Engineer'], 'industry'],
+            ['Cognizant', 'Cybersecurity operations and consulting', ['SOC Analyst', 'Cybersecurity Consultant', 'IAM Engineer'], 'industry'],
+            ['Oracle', 'Cloud security and database security', ['Cloud Security Engineer', 'Security Developer', 'IAM Specialist'], 'industry']
+          ]
+        },
+        {
+          id: 'cse-6',
+          label: 'Blockchain, FinTech & Enterprise Systems',
+          sub: 'Payment rails, financial platforms & ERP',
+          type: 'domain',
+          dept: 'CSE',
+          expanded: false,
+          desc: 'Payment rails, distributed systems, financial platforms and ERP integration.',
+          companies: [
+            ['Juspay', 'Payment orchestration and payment infrastructure', ['Payments Engineer', 'Backend Engineer', 'SRE'], 'placement'],
+            ['Pay3', 'Digital payment and fintech technology', ['Software Engineer', 'Payment Integration Engineer'], 'placement'],
+            ['Rappit / Vanenburg', 'Enterprise application and low-code platforms', ['Application Developer', 'Integration Engineer', 'QA Engineer'], 'placement'],
+            ['Lektik', 'Technology and software services', ['Software Developer', 'Business Analyst'], 'placement']
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ECE',
+      label: 'Electronics & Communication Engineering',
+      sub: '2026: 95 offers · 5 domains',
+      type: 'dept',
+      dept: 'ECE',
+      expanded: true,
+      children: [
+        {
+          id: 'ece-1',
+          label: 'VLSI, ASIC & Semiconductor Design',
+          sub: 'RTL, verification, physical & analog IC',
+          type: 'domain',
+          dept: 'ECE',
+          expanded: false,
+          desc: 'Digital IC design, RTL, verification, physical design, analog and mixed-signal circuits.',
+          companies: [
+            ['HCLTech', 'Engineering R&D and semiconductor services', ['RTL Design Engineer', 'Design Verification Engineer', 'Physical Design Engineer'], 'placement'],
+            ['Qualcomm', 'Wireless chipsets, SoCs and modem platforms', ['ASIC Design Engineer', 'SoC Verification Engineer', 'Modem Systems Engineer'], 'industry'],
+            ['Intel', 'Processors, silicon platforms and chip validation', ['RTL Engineer', 'Silicon Validation Engineer', 'Physical Design Engineer'], 'industry'],
+            ['Texas Instruments', 'Analog and embedded semiconductor products', ['Analog Design Engineer', 'Applications Engineer', 'Product/Test Engineer'], 'industry'],
+            ['Toshiba', 'Electronic devices, storage and industrial systems', ['Hardware Design Engineer', 'Embedded Engineer', 'Validation Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'ece-2',
+          label: 'Embedded Systems, Firmware & IoT',
+          sub: 'Microcontrollers, drivers, RTOS & sensors',
+          type: 'domain',
+          dept: 'ECE',
+          expanded: false,
+          desc: 'Microcontroller firmware, device drivers, RTOS, sensors and connected products.',
+          companies: [
+            ['TISMO', 'Software and embedded technology services', ['Embedded Software Engineer', 'Firmware Developer', 'Test Engineer'], 'placement'],
+            ['UST', 'Embedded, digital and product engineering', ['Embedded Engineer', 'Firmware Engineer', 'IoT Developer'], 'placement'],
+            ['HCLTech', 'Embedded product development and engineering services', ['Embedded C Developer', 'Device Driver Engineer', 'Validation Engineer'], 'placement'],
+            ['Quest Global', 'Product engineering and embedded systems', ['Embedded Systems Engineer', 'Hardware-in-Loop Test Engineer'], 'industry']
+          ]
+        },
+        {
+          id: 'ece-3',
+          label: 'Telecommunications, RF & Wireless',
+          sub: '5G/4G radio, antennas & wireless protocols',
+          type: 'domain',
+          dept: 'ECE',
+          expanded: false,
+          desc: '5G/4G radio, RF design, antennas, network planning and wireless protocols.',
+          companies: [
+            ['Ericsson', 'Radio access networks and telecom infrastructure', ['RAN Engineer', 'RF Engineer', 'Network Integration Engineer'], 'industry'],
+            ['Nokia', 'Telecom networks, IP routing and wireless systems', ['RF Systems Engineer', 'Network Engineer', 'Protocol Test Engineer'], 'industry'],
+            ['Qualcomm', 'Wireless standards, modem and RF technologies', ['RF Engineer', 'Modem Engineer', 'Wireless Systems Engineer'], 'industry']
+          ]
+        },
+        {
+          id: 'ece-4',
+          label: 'Signal Processing, Computer Vision & AI',
+          sub: 'DSP, image/video processing & edge AI',
+          type: 'domain',
+          dept: 'ECE',
+          expanded: false,
+          desc: 'DSP, image/video processing, audio, biomedical signals and edge AI.',
+          companies: [
+            ['EY', 'Technology consulting and data-led solutions', ['Computer Vision Engineer', 'Data/AI Consultant'], 'placement'],
+            ['Cognizant', 'Digital engineering and applied AI', ['Image Processing Engineer', 'AI Engineer', 'Software Engineer'], 'placement'],
+            ['UST', 'Product engineering and AI-enabled systems', ['Computer Vision Engineer', 'Signal Processing Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'ece-5',
+          label: 'Hardware Testing & Validation',
+          sub: 'Board bring-up, compliance & integration',
+          type: 'domain',
+          dept: 'ECE',
+          expanded: false,
+          desc: 'Board bring-up, test automation, reliability, compliance and system integration.',
+          companies: [
+            ['HCLTech', 'Hardware and product lifecycle engineering', ['Hardware Test Engineer', 'System Validation Engineer', 'Lab Engineer'], 'placement'],
+            ['Allianz', 'Technology platforms and enterprise systems', ['Systems Analyst', 'QA Engineer', 'IT Engineer'], 'placement'],
+            ['Equifax', 'Enterprise technology and data systems', ['Test Engineer', 'Application Support Engineer'], 'placement'],
+            ['Quest Global', 'Engineering design, testing and validation', ['Electronics Test Engineer', 'Validation Engineer'], 'industry']
+          ]
+        }
+      ]
+    },
+    {
+      id: 'EEE',
+      label: 'Electrical & Electronics Engineering',
+      sub: '2026: 92 offers · 5 domains',
+      type: 'dept',
+      dept: 'EEE',
+      expanded: true,
+      children: [
+        {
+          id: 'eee-1',
+          label: 'Power Systems, Smart Grids & Protection',
+          sub: 'Transmission, relays, SCADA & substations',
+          type: 'domain',
+          dept: 'EEE',
+          expanded: false,
+          desc: 'Generation, transmission, distribution, grid studies, relays and smart metering.',
+          companies: [
+            ['Larsen & Toubro (L&T)', 'Power infrastructure, EPC, switchgear and automation', ['Electrical Design Engineer', 'Protection Engineer', 'Project Engineer'], 'placement'],
+            ['Kalkitech', 'Grid automation, smart-grid communication and energy software', ['Power Systems Engineer', 'SCADA Engineer', 'Grid Automation Engineer'], 'placement'],
+            ['Cableteque PIA LLC', 'Electrical cable and power-sector products/services', ['Electrical Engineer', 'Quality Engineer', 'Project Engineer'], 'placement'],
+            ['POWERGRID', 'Transmission networks and substations', ['Assistant Engineer', 'Protection & Control Engineer', 'Substation Engineer'], 'industry']
+          ]
+        },
+        {
+          id: 'eee-2',
+          label: 'Power Electronics, Drives & Control',
+          sub: 'Converters, inverters, PLCs & motor drives',
+          type: 'domain',
+          dept: 'EEE',
+          expanded: false,
+          desc: 'Converters, inverters, motor drives, PLCs, industrial control and instrumentation.',
+          companies: [
+            ['Danfoss', 'Drives, power conversion and industrial solutions', ['Power Electronics Engineer', 'Drives Engineer', 'Application Engineer'], 'industry'],
+            ['ABB', 'Electrification, automation, motors and drives', ['Control Engineer', 'Drives Engineer', 'Electrical Design Engineer'], 'industry'],
+            ['Mitsogo', 'Enterprise IT and endpoint-management software; cross-domain IT recruiter', ['Software Engineer', 'Systems Engineer', 'QA Engineer'], 'placement'],
+            ['Ignitarium', 'Embedded, semiconductor and product engineering', ['Embedded Engineer', 'Hardware Engineer', 'Control Software Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'eee-3',
+          label: 'Renewable Energy, Solar & Storage',
+          sub: 'Solar PV, wind, microgrids & BESS',
+          type: 'domain',
+          dept: 'EEE',
+          expanded: false,
+          desc: 'Solar PV, wind, microgrids, battery storage, energy management and forecasting.',
+          companies: [
+            ['Tata Power', 'Power distribution, solar and renewable energy', ['Solar Design Engineer', 'Renewable Energy Engineer', 'O&M Engineer'], 'industry'],
+            ['Reliance Industries', 'Energy, new energy and industrial operations', ['Electrical Engineer', 'Energy Analyst', 'Plant Engineer'], 'industry'],
+            ['Plant Lipids', 'Industrial manufacturing; electrical maintenance and plant operations', ['Electrical Maintenance Engineer', 'Instrumentation Engineer'], 'placement'],
+            ['SAH Oman', 'Engineering and industrial project employment', ['Electrical Site Engineer', 'Maintenance Engineer'], 'placement']
+          ]
+        },
+        {
+          id: 'eee-4',
+          label: 'Electric Vehicles, BMS & Charging',
+          sub: 'EV powertrain, battery systems & charging',
+          type: 'domain',
+          dept: 'EEE',
+          expanded: false,
+          desc: 'EV powertrain, battery management, charging infrastructure and vehicle electronics.',
+          companies: [
+            ['Tata Motors', 'Automotive and electric mobility', ['EV Systems Engineer', 'BMS Engineer', 'Powertrain Engineer'], 'industry'],
+            ['Ather Energy', 'Electric two-wheelers and charging ecosystem', ['Embedded Engineer', 'Battery Systems Engineer', 'Motor Control Engineer'], 'industry'],
+            ['Dynolt', 'Power electronics and energy-related engineering', ['Power Electronics Engineer', 'Electrical Design Engineer'], 'placement'],
+            ['L&T', 'EV infrastructure, electrical systems and industrial projects', ['EV Infrastructure Engineer', 'Electrical Project Engineer'], 'industry']
+          ]
+        },
+        {
+          id: 'eee-5',
+          label: 'Electrical Design, Testing & Maintenance',
+          sub: 'Industrial CAD, commissioning & reliability',
+          type: 'domain',
+          dept: 'EEE',
+          expanded: false,
+          desc: 'Industrial electrical systems, CAD, commissioning, maintenance and reliability.',
+          companies: [
+            ['EY', 'Consulting, technology and engineering-adjacent services', ['Technology Consultant', 'Business Analyst'], 'placement'],
+            ['HCLTech', 'IT and engineering services; cross-domain recruiter', ['Software Engineer', 'Systems Engineer', 'Test Engineer'], 'placement'],
+            ['UST', 'Digital and engineering services; cross-domain recruiter', ['Software Engineer', 'Systems Engineer', 'QA Engineer'], 'placement'],
+            ['Shriram Group', 'Financial services; corporate IT and operations roles', ['IT Analyst', 'Application Support Engineer'], 'placement']
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+treeData.children.forEach(dept => {
+  dept.children.forEach(domain => {
+    domain.children = domain.companies.map((co, idx) => ({
+      id: `${domain.id}-co-${idx}`,
+      label: co[0],
+      sub: `${co[2][0]}${co[2].length > 1 ? ` +${co[2].length - 1} roles` : ''}`,
+      type: 'leaf',
+      dept: dept.dept,
+      parentDomain: domain,
+      company: co
+    }));
+  });
+});
+
+const viewport = document.getElementById('viewport');
+const stage = document.getElementById('stage');
+const nodesEl = document.getElementById('nodes');
+const wiresEl = document.getElementById('wires');
+const drawer = document.getElementById('drawer');
+const drawerDept = document.getElementById('drawer-dept');
+const drawerTitle = document.getElementById('drawer-title');
+const drawerBody = document.getElementById('drawer-body');
+
+let panX = 40, panY = 20, scale = 0.85;
+let selectedId = null;
+let searchQuery = '';
+let lastBounds = { width: 1100, height: 900 };
+const layoutMap = new Map();
+
+function applyTransform(instant = false) {
+  if (instant) stage.classList.add('no-ease');
+  else stage.classList.remove('no-ease');
+  stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  if (instant) {
+    requestAnimationFrame(() => stage.classList.remove('no-ease'));
+  }
+}
+
+function zoomIntoNode(nodeId, targetScale = 1.18) {
+  const item = layoutMap.get(nodeId);
+  if (!item) return;
+
+  const vw = viewport.clientWidth || window.innerWidth;
+  const vh = viewport.clientHeight || (window.innerHeight - 60);
+  const drawerOffset = drawer.classList.contains('open') ? 200 : 0;
+  const focusX = (vw - drawerOffset) * 0.45;
+  const focusY = vh * 0.5;
+
+  const nodeCenterX = item.x + item.w / 2;
+  const nodeCenterY = item.y + item.h / 2;
+
+  scale = Math.min(1.55, Math.max(scale, targetScale));
+  panX = focusX - nodeCenterX * scale;
+  panY = focusY - nodeCenterY * scale;
+  applyTransform(false);
+}
+
+function fitToScreen() {
+  const vw = viewport.clientWidth || window.innerWidth;
+  const vh = viewport.clientHeight || (window.innerHeight - 60);
+  const scaleX = (vw - 80) / Math.max(lastBounds.width, 600);
+  const scaleY = (vh - 80) / Math.max(lastBounds.height, 400);
+  scale = Math.min(0.95, Math.max(0.5, Math.min(scaleX, scaleY)));
+  panX = Math.max(24, (vw - lastBounds.width * scale) / 2);
+  panY = Math.max(20, (vh - lastBounds.height * scale) / 2);
+  applyTransform(false);
+}
+
+function matchesSearch(node) {
+  if (!searchQuery) return true;
+  const q = searchQuery;
+  if (node.type === 'root') return true;
+  if (node.type === 'dept') return node.children.some(matchesSearch);
+  if (node.type === 'domain') {
+    const blob = (node.label + ' ' + node.desc + ' ' + node.companies.flat().join(' ')).toLowerCase();
+    return blob.includes(q);
+  }
+  if (node.type === 'leaf') {
+    const blob = (node.company[0] + ' ' + node.company[1] + ' ' + node.company[2].join(' ')).toLowerCase();
+    return blob.includes(q);
+  }
+  return true;
+}
+
+function openDomainDrawer(domain, highlightCompany = null) {
+  selectedId = highlightCompany ? highlightCompany.id : domain.id;
+  const deptNames = {
+    CSE: 'Computer Science & Engineering',
+    ECE: 'Electronics & Communication Engineering',
+    EEE: 'Electrical & Electronics Engineering'
+  };
+  drawerDept.textContent = deptNames[domain.dept] || domain.dept;
+  drawerTitle.textContent = domain.label;
+
+  const hasPlacement = domain.companies.some(c => c[3] === 'placement');
+  drawerBody.innerHTML = `
+    <p class="drawer-desc">${domain.desc}</p>
+    ${domain.companies.map(co => `
+      <div class="emp-card" style="${highlightCompany && highlightCompany.company[0] === co[0] ? 'border-color:#8ab4f8;' : ''}">
+        <div class="emp-top">
+          <span class="emp-name">${co[0]}</span>
+          <span class="emp-badge ${co[3] === 'placement' ? 'placement' : 'industry'}">
+            ${co[3] === 'placement' ? 'TKMCE 2024–25 placement employer' : 'Industry example'}
+          </span>
+        </div>
+        <p class="emp-desc">${co[1]}</p>
+        <div class="role-list">
+          ${co[2].map(r => `<span class="role-chip">${r}</span>`).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div class="drawer-note">
+      <strong>Placement interpretation:</strong>
+      ${hasPlacement
+        ? 'Placement-tagged employers appear in TKMCE’s published 2024–25 branch placement PDF. Exact team and role titles are not specified in the PDF.'
+        : 'These employers are representative industry examples for this domain rather than confirmed 2024–25 TKMCE placements.'}
+    </div>
+  `;
+  drawer.classList.add('open');
+  render();
+  zoomIntoNode(selectedId, 1.15);
+}
+
+function render() {
+  nodesEl.innerHTML = '';
+  wiresEl.innerHTML = '';
+  layoutMap.clear();
+
+  const colX = [0, 380, 790, 1170];
+  const rowGap = 12;
+  const edges = [];
+
+  function collectVisible(node, depth) {
+    if (!matchesSearch(node)) return null;
+    const item = { node, depth, x: colX[depth], children: [] };
+    const isExpanded = searchQuery ? true : node.expanded;
+    if (node.children && isExpanded) {
+      node.children.forEach(ch => {
+        const sub = collectVisible(ch, depth + 1);
+        if (sub) item.children.push(sub);
+      });
+    }
+    return item;
+  }
+
+  const visibleRoot = collectVisible(treeData, 0);
+  if (!visibleRoot) return;
+
+  let maxRight = 0;
+
+  function createEl(item) {
+    const { node, depth } = item;
+    const el = document.createElement('div');
+    el.className = `node ${node.type}${node.dept ? ` dept-${node.dept}` : ''}${selectedId === node.id ? ' selected' : ''}`;
+    el.style.left = `${colX[depth]}px`;
+
+    const hasChildren = node.children && node.children.length > 0;
+    const isExpanded = searchQuery ? true : node.expanded;
+
+    el.innerHTML = `
+      <div class="node-label">
+        <span>${node.label}</span>
+        ${node.sub ? `<span class="node-sub">${node.sub}</span>` : ''}
+      </div>
+      ${hasChildren ? `<span class="toggle-circle">${isExpanded ? '−' : '+'}</span>` : ''}
+    `;
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      selectedId = node.id;
+      if (hasChildren) {
+        node.expanded = !node.expanded;
+        if (node.type === 'domain') {
+          openDomainDrawer(node);
+        } else {
+          render();
+          zoomIntoNode(node.id, node.type === 'dept' ? 1.05 : 1.0);
+        }
+      } else if (node.type === 'leaf') {
+        openDomainDrawer(node.parentDomain, node);
+      }
+    });
+
+    nodesEl.appendChild(el);
+    item.h = el.offsetHeight || 52;
+    item.w = el.offsetWidth || 260;
+    item.el = el;
+    layoutMap.set(node.id, item);
+    maxRight = Math.max(maxRight, colX[depth] + item.w);
+
+    item.children.forEach(ch => {
+      createEl(ch);
+      edges.push([item, ch]);
+    });
+  }
+
+  createEl(visibleRoot);
+
+  let cursorY = 10;
+  function layout(item) {
+    if (!item.children.length) {
+      item.y = cursorY;
+      cursorY += item.h + rowGap;
+    } else {
+      item.children.forEach(layout);
+      const first = item.children[0];
+      const last = item.children[item.children.length - 1];
+      const mid = (first.y + first.h / 2 + last.y + last.h / 2) / 2;
+      item.y = mid - item.h / 2;
+    }
+    item.el.style.top = `${item.y}px`;
+  }
+
+  layout(visibleRoot);
+
+  const totalHeight = Math.max(cursorY + 40, 400);
+  const totalWidth = Math.max(maxRight + 80, 800);
+  stage.style.width = `${totalWidth}px`;
+  stage.style.height = `${totalHeight}px`;
+  nodesEl.style.width = `${totalWidth}px`;
+  nodesEl.style.height = `${totalHeight}px`;
+  wiresEl.setAttribute('width', totalWidth);
+  wiresEl.setAttribute('height', totalHeight);
+  lastBounds = { width: totalWidth, height: totalHeight };
+
+  edges.forEach(([parent, child]) => {
+    const x1 = colX[parent.depth] + parent.w;
+    const y1 = parent.y + parent.h / 2;
+    const x2 = colX[child.depth];
+    const y2 = child.y + child.h / 2;
+    const mx = x1 + (x2 - x1) * 0.5;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    wiresEl.appendChild(path);
+  });
+}
+
+let isDragging = false, startX = 0, startY = 0;
+
+viewport.addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  isDragging = true;
+  viewport.classList.add('dragging');
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
+});
+
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  panX = e.clientX - startX;
+  panY = e.clientY - startY;
+  applyTransform(true);
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  viewport.classList.remove('dragging');
+});
+
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const nextScale = Math.min(1.6, Math.max(0.35, scale * factor));
+  const rect = viewport.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  panX = cx - ((cx - panX) / scale) * nextScale;
+  panY = cy - ((cy - panY) / scale) * nextScale;
+  scale = nextScale;
+  applyTransform(true);
+}, { passive: false });
+
+document.getElementById('zoom-in').addEventListener('click', () => {
+  const vw = viewport.clientWidth / 2;
+  const vh = viewport.clientHeight / 2;
+  const nextScale = Math.min(1.6, scale * 1.18);
+  panX = vw - ((vw - panX) / scale) * nextScale;
+  panY = vh - ((vh - panY) / scale) * nextScale;
+  scale = nextScale;
+  applyTransform(false);
+});
+
+document.getElementById('zoom-out').addEventListener('click', () => {
+  const vw = viewport.clientWidth / 2;
+  const vh = viewport.clientHeight / 2;
+  const nextScale = Math.max(0.35, scale * 0.85);
+  panX = vw - ((vw - panX) / scale) * nextScale;
+  panY = vh - ((vh - panY) / scale) * nextScale;
+  scale = nextScale;
+  applyTransform(false);
+});
+
+document.getElementById('btn-center').addEventListener('click', fitToScreen);
+
+document.getElementById('btn-expand').addEventListener('click', () => {
+  treeData.expanded = true;
+  treeData.children.forEach(d => {
+    d.expanded = true;
+    d.children.forEach(dom => dom.expanded = true);
+  });
+  render();
+  fitToScreen();
+});
+
+document.getElementById('btn-collapse').addEventListener('click', () => {
+  treeData.expanded = true;
+  treeData.children.forEach(d => {
+    d.expanded = true;
+    d.children.forEach(dom => dom.expanded = false);
+  });
+  drawer.classList.remove('open');
+  selectedId = null;
+  render();
+  fitToScreen();
+});
+
+document.getElementById('drawer-close').addEventListener('click', () => {
+  drawer.classList.remove('open');
+  selectedId = null;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  render();
+  fitToScreen();
+});
+
+window.addEventListener('resize', fitToScreen);
+
+render();
+fitToScreen();
+</script>
+</body>
+</html>
